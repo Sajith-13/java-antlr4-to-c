@@ -1,0 +1,10 @@
+target/
+*.class
+*.exe
+*.o
+*.obj
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
