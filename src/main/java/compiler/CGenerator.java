@@ -90,7 +90,8 @@ public final class CGenerator extends JavaSubsetBaseVisitor<String> {
         String name = m.Identifier().getText();
         if (name.equals("main") && m.typeOrVoid().getText().equals("void"))
             return "int main(void)";
-        return cType(m.typeOrVoid().getText()) + " " + cMethodName(currentClassName, name) + "(" + parameters(m, false) + ")";
+        return cType(m.typeOrVoid().getText()) + " " + cMethodName(currentClassName, name) + "(" + parameters(m, false)
+                + ")";
     }
 
     private String parameters(JavaSubsetParser.MethodDeclarationContext m, boolean record) {
@@ -125,7 +126,8 @@ public final class CGenerator extends JavaSubsetBaseVisitor<String> {
         if (isMain)
             out.append("int main(void)\n");
         else
-            out.append(cType(m.typeOrVoid().getText())).append(' ').append(cMethodName(currentClassName, m.Identifier().getText()))
+            out.append(cType(m.typeOrVoid().getText())).append(' ')
+                    .append(cMethodName(currentClassName, m.Identifier().getText()))
                     .append('(').append(parameters(m, false)).append(")\n");
         line("{");
         indent++;
