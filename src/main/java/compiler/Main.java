@@ -38,8 +38,36 @@ public final class Main {
                 System.exit(1);
             }
             CGenerator generator = new CGenerator();
+
+            Path sourceDirectory = input.toAbsolutePath().getParent();
+
+            try (var files = Files.list(sourceDirectory)) {
+                for (Path sourceFile : files
+                        .filter(p -> p.toString().endsWith(".java"))
+                        .toList()) {
+
+                    JavaSubsetLexer classLexer = new JavaSubsetLexer(CharStreams.fromPath(sourceFile));
+
+                    JavaSubsetParser classParser = new JavaSubsetParser(
+                            new CommonTokenStream(classLexer));
+
+                    JavaSubsetParser.CompilationUnitContext classTree = classParser.compilationUnit();
+
+                    generator.registerClass(classTree);
+                }
+            }
+
+            String headerSource = generator.generateHeader(tree);
             String cSource = generator.generate(tree);
+
+            Path headerOutput = output.resolveSibling(
+                    output.getFileName().toString()
+                            .replaceFirst("\\.c$", ".h"));
+
+            Files.writeString(headerOutput, headerSource);
             Files.writeString(output, cSource);
+
+            System.out.println("Generated C header: " + headerOutput.toAbsolutePath());
             System.out.println("Generated C source: " + output.toAbsolutePath());
             if (!generator.getWarnings().isEmpty()) {
                 for (String warning : generator.getWarnings())

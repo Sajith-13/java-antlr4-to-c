@@ -49,6 +49,7 @@ On Windows, run `build\control_flow.exe` instead. Create the output directory be
 ## Supported Java subset
 
 - One top-level class per file
+- Single-inheritance declaration syntax (`class Child extends Parent`) and a C99 struct layout for the child that embeds the parent struct
 - Primitive types: `int`, `short`, `byte`, `long`, `float`, `double`, `boolean`, `char`; plus `String`
 - `void` and non-void methods, basic formal parameters, and method calls
 - Cross-class static method calls using `ClassName.method(...)`; the generated caller includes the dependency `.c` file
@@ -63,7 +64,9 @@ On Windows, run `build\control_flow.exe` instead. Create the output directory be
 
 ## Known limitations
 
-This is an educational subset compiler, **not a compiler for all Java**. It does not implement inheritance, interfaces, packages/import semantics, generics, arrays as values, exceptions, object allocation, constructors, overloading, Java's full type system, garbage collection, or the Java standard library. `String` is represented as `char *` in C and strings are not automatically allocated or managed. Java integer overflow and some numeric conversion rules can differ from C. The generated output is intended for examples in the supported subset.
+This is an educational subset compiler, **not a compiler for all Java**. The initial inheritance extension recognizes `extends` and emits a C99 struct layout in which a child struct embeds its parent struct. This is a representation of inherited state only: instance allocation, `this`, inherited-field access from methods, constructors, method overriding, dynamic dispatch, and polymorphism are not yet implemented. It also does not implement interfaces, packages/import semantics, generics, arrays as values, exceptions, general object allocation, overloading, Java's full type system, garbage collection, or the Java standard library. `String` is represented as `char *` in C and strings are not automatically allocated or managed. Java integer overflow and some numeric conversion rules can differ from C. The generated output is intended for examples in the supported subset.
+
+Inheritance layout example: translate `examples/Animal.java` first, then `examples/Dog.java`. The generated `Dog` struct embeds an `Animal` value as its `base` member. This demonstrates the C data-layout representation only; it does not make Java instance-method behavior work.
 
 Cross-class calls are a deliberately small prototype feature: translate each dependency class separately, keep its generated `.c` beside the caller's generated `.c`, and compile only the caller's generated C file (the dependencies are included as source). The target method must be a compatible static method. Instance calls, overload resolution, dependency discovery from Java source directories, and cyclic dependencies are not supported. Avoid including dependency classes that define their own `main` function. Include guards prevent repeated inclusion within one C translation unit, but do not make cyclic dependencies safe.
 

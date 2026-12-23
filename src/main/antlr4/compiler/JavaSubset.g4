@@ -5,7 +5,7 @@ packageDeclaration : PACKAGE qualifiedName SEMI ;
 importDeclaration : IMPORT STATIC? qualifiedName (DOT MUL)? SEMI ;
 qualifiedName : Identifier (DOT Identifier)* ;
 
-classDeclaration : modifier* CLASS Identifier LBRACE classBodyDeclaration* RBRACE ;
+classDeclaration : modifier* CLASS Identifier (EXTENDS Identifier)? LBRACE classBodyDeclaration* RBRACE ;
 classBodyDeclaration : modifier* (methodDeclaration | fieldDeclaration) ;
 methodDeclaration : typeOrVoid Identifier LPAREN formalParameters? RPAREN block ;
 formalParameters : formalParameter (COMMA formalParameter)* ;
@@ -49,7 +49,9 @@ multiplicativeExpression : unaryExpression ((MUL | DIV | MOD) unaryExpression)* 
 unaryExpression : (NOT | ADD | SUB | INC | DEC) unaryExpression | primaryExpression ;
 primaryExpression
     : literal
+    | NEW Identifier LPAREN argumentList? RPAREN
     | Identifier DOT Identifier LPAREN argumentList? RPAREN
+    | Identifier DOT Identifier
     | Identifier LPAREN argumentList? RPAREN
     | Identifier
     | LPAREN expression RPAREN
@@ -58,7 +60,7 @@ primaryExpression
 argumentList : expression (COMMA expression)* ;
 literal : IntegerLiteral | FloatingPointLiteral | TRUE | FALSE | CharacterLiteral | StringLiteral | NULL ;
 
-PACKAGE: 'package'; IMPORT: 'import'; STATIC: 'static'; CLASS: 'class'; PUBLIC: 'public'; PRIVATE: 'private'; PROTECTED: 'protected'; FINAL: 'final'; VOID: 'void';
+PACKAGE: 'package'; IMPORT: 'import'; STATIC: 'static'; CLASS: 'class'; EXTENDS: 'extends'; PUBLIC: 'public'; PRIVATE: 'private'; PROTECTED: 'protected'; FINAL: 'final'; VOID: 'void';
 INT: 'int'; DOUBLE: 'double'; FLOAT: 'float'; LONG: 'long'; SHORT: 'short'; BYTE: 'byte'; BOOLEAN: 'boolean'; CHAR: 'char'; STRING: 'String';
 IF: 'if'; ELSE: 'else'; WHILE: 'while'; FOR: 'for'; RETURN: 'return'; SYSTEM: 'System'; OUT: 'out'; PRINTLN: 'println'; PRINT: 'print';
 TRUE: 'true'; FALSE: 'false'; NULL: 'null';
@@ -70,6 +72,7 @@ IntegerLiteral: [0-9]+ [lL]?;
 CharacterLiteral: '\'' (EscapeSequence | ~['\\\r\n]) '\'';
 StringLiteral: '"' (EscapeSequence | ~["\\\r\n])* '"';
 fragment EscapeSequence: '\\' [btnfr"'\\];
+NEW: 'new';
 Identifier: [a-zA-Z_$] [a-zA-Z0-9_$]*;
 LINE_COMMENT: '//' ~[\r\n]* -> skip;
 BLOCK_COMMENT: '/*' .*? '*/' -> skip;
